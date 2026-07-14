@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bermain Bersama Ibu Jona - Belajar Bilangan Cacah</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 204, 229, 0.4) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(204, 255, 255, 0.5) 0%, transparent 20%),
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 204, 0.3) 0%, transparent 50%);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka One', cursive;
+            letter-spacing: 1px;
+        }
+
+        /* Glossy & 3D Effects */
+        .btn-glossy {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            box-shadow: 0 6px 0 #d9777b, 0 10px 20px rgba(255, 154, 158, 0.4), inset 0 2px 0 rgba(255,255,255,0.6);
+            border-radius: 999px;
+            transition: all 0.1s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-glossy::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 10%;
+            width: 80%;
+            height: 30%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.8), rgba(255,255,255,0));
+            border-radius: 50%;
+        }
+
+        .btn-glossy:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 #d9777b, 0 2px 5px rgba(255, 154, 158, 0.4), inset 0 2px 0 rgba(255,255,255,0.6);
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            box-shadow: 0 6px 0 #3a8ec4, 0 10px 20px rgba(79, 172, 254, 0.4);
+        }
+        .btn-blue:active { box-shadow: 0 0px 0 #3a8ec4, 0 2px 5px rgba(79, 172, 254, 0.4); }
+
+        .btn-green {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            box-shadow: 0 6px 0 #2db35e, 0 10px 20px rgba(67, 233, 123, 0.4);
+        }
+        .btn-green:active { box-shadow: 0 0px 0 #2db35e, 0 2px 5px rgba(67, 233, 123, 0.4); }
+
+        .btn-yellow {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            box-shadow: 0 6px 0 #c7a442, 0 10px 20px rgba(246, 211, 101, 0.4);
+        }
+        .btn-yellow:active { box-shadow: 0 0px 0 #c7a442, 0 2px 5px rgba(246, 211, 101, 0.4); }
+
+
+        .card-3d {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05), 0 4px 10px rgba(0,0,0,0.03), inset 0 -4px 0 rgba(0,0,0,0.05);
+            border: 4px solid #fff;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        @keyframes bounce-in {
+            0% { transform: scale(0.1); opacity: 0; }
+            60% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-bounce-in { animation: bounce-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop { animation: pop 0.3s ease-in-out; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #ff9a9e; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff758c; }
+
+        /* Draggable visual cue */
+        .drag-target-active { background-color: #e0f2fe; border-color: #3b82f6; transform: scale(1.05); }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback } = React;
+
+        // --- AUDIO SYSTEM ---
+        let synth = null;
+        let isAudioInitialized = false;
+
+        const initAudio = async () => {
+            if (!isAudioInitialized) {
+                await Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.05, decay: 0.1, sustain: 0.3, release: 1 }
+                }).toDestination();
+                synth.volume.value = -10;
+                isAudioInitialized = true;
+            }
+        };
+
+        const playSound = (type) => {
+            if (!synth) return;
+            switch(type) {
+                case 'correct':
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "8n");
+                    break;
+                case 'wrong':
+                    synth.triggerAttackRelease(["C4", "Eb4"], "4n");
+                    break;
+                case 'click':
+                    synth.triggerAttackRelease("G4", "16n");
+                    break;
+                case 'win':
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "2n");
+                    break;
+            }
+        };
+
+        // TTS (Text to Speech) for Ibu Jona
+        const speakText = (text) => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop current speech
+                const msg = new SpeechSynthesisUtterance();
+                msg.text = text;
+                msg.lang = 'id-ID';
+                msg.rate = 0.95; // Slightly slower for kids
+                msg.pitch = 1.2; // Friendly pitch
+                window.speechSynthesis.speak(msg);
+            }
+        };
+
+        // --- SVG ASSETS ---
+        const IbuJonaAvatar = ({ emotion = 'happy', className = "w-32 h-32" }) => (
+            <svg viewBox="0 0 200 200" className={className} xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="faceGrad" cx="50%" cy="50%" r="50%" fx="30%" fy="30%">
+                        <stop offset="0%" stopColor="#FFE0BD" />
+                        <stop offset="100%" stopColor="#E5B894" />
+                    </radialGradient>
+                    <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#4A3018" />
+                        <stop offset="100%" stopColor="#2D1A0A" />
+                    </linearGradient>
+                    <linearGradient id="glassesGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#FF6B6B" />
+                        <stop offset="100%" stopColor="#C92A2A" />
+                    </linearGradient>
+                    <filter id="drop-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#000" floodOpacity="0.15"/>
+                    </filter>
+                </defs>
+                
+                {/* Hair Back */}
+                <path d="M 40 100 Q 20 180 50 190 Q 100 200 150 190 Q 180 180 160 100 Z" fill="url(#hairGrad)" />
+                
+                {/* Face Base */}
+                <circle cx="100" cy="90" r="60" fill="url(#faceGrad)" filter="url(#drop-shadow)" />
+                
+                {/* Hair Front (Bangs) */}
+                <path d="M 40 80 Q 70 30 100 40 Q 130 30 160 80 Q 140 50 100 55 Q 60 50 40 80 Z" fill="url(#hairGrad)" />
+                <path d="M 100 40 Q 130 10 160 50 Q 130 20 100 40 Z" fill="url(#hairGrad)" />
+                
+                {/* Glasses (Glossy Red) */}
+                <path d="M 60 90 A 20 20 0 1 1 90 90 A 20 20 0 1 1 60 90 M 110 90 A 20 20 0 1 1 140 90 A 20 20 0 1 1 110 90" fill="none" stroke="url(#glassesGrad)" strokeWidth="6" strokeLinecap="round" />
+                <line x1="90" y1="85" x2="110" y2="85" stroke="url(#glassesGrad)" strokeWidth="4" />
+                <line x1="45" y1="80" x2="60" y2="85" stroke="url(#glassesGrad)" strokeWidth="4" />
+                <line x1="140" y1="85" x2="155" y2="80" stroke="url(#glassesGrad)" strokeWidth="4" />
+
+                {/* Eyes */}
+                {emotion === 'happy' && (
+                    <g>
+                        <circle cx="75" cy="90" r="6" fill="#2C3E50" />
+                        <circle cx="125" cy="90" r="6" fill="#2C3E50" />
+                        <circle cx="77" cy="88" r="2" fill="white" />
+                        <circle cx="127" cy="88" r="2" fill="white" />
+                    </g>
+                )}
+                {emotion === 'talking' && (
+                    <g>
+                        <path d="M 65 90 Q 75 80 85 90" fill="none" stroke="#2C3E50" strokeWidth="4" strokeLinecap="round"/>
+                        <path d="M 115 90 Q 125 80 135 90" fill="none" stroke="#2C3E50" strokeWidth="4" strokeLinecap="round"/>
+                    </g>
+                )}
+                {emotion === 'sad' && (
+                    <g>
+                        <circle cx="75" cy="95" r="6" fill="#2C3E50" />
+                        <circle cx="125" cy="95" r="6" fill="#2C3E50" />
+                    </g>
+                )}
+
+                {/* Blushes */}
+                <ellipse cx="60" cy="110" rx="10" ry="6" fill="#FF9999" opacity="0.6" />
+                <ellipse cx="140" cy="110" rx="10" ry="6" fill="#FF9999" opacity="0.6" />
+
+                {/* Mouth */}
+                {emotion === 'happy' && <path d="M 85 120 Q 100 135 115 120" fill="none" stroke="#D35400" strokeWidth="4" strokeLinecap="round" />}
+                {emotion === 'talking' && <ellipse cx="100" cy="125" rx="8" ry="12" fill="#D35400" />}
+                {emotion === 'sad' && <path d="M 85 125 Q 100 115 115 125" fill="none" stroke="#D35400" strokeWidth="4" strokeLinecap="round" />}
+            </svg>
+        );
+
+        const StarIcon = ({ filled = true, className="w-8 h-8" }) => (
+            <svg viewBox="0 0 24 24" fill={filled ? "#FFD700" : "none"} stroke={filled ? "#DAA520" : "#CBD5E1"} strokeWidth="2" className={className} xmlns="http://www.w3.org/2000/svg">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+        );
+
+        // --- GAME DATA ---
+        const GAME_DATA = {
+            levels: [
+                {
+                    id: 1,
+                    title: "Rumah Nilai Tempat",
+                    description: "Mari belajar posisi angka. Tarik angka ke tempat yang benar!",
+                    color: "bg-blue-100",
+                    btnClass: "btn-blue",
+                    questions: [
+                        { type: 'mcq', question: "Angka 5 pada bilangan 45.672 bernilai tempat?", options: ["Ribuan", "Puluhan", "Satuan", "Ratusan"], answer: "Ribuan", feedback: "Ingat, hitung dari belakang: Satuan, Puluhan, Ratusan, Ribuan!" },
+                        { type: 'mcq', question: "Pada bilangan 81.234, angka 8 menempati posisi?", options: ["Ratusan", "Ribuan", "Puluh Ribuan", "Satuan"], answer: "Puluh Ribuan", feedback: "Angka paling depan pada 5 digit adalah Puluh Ribuan." },
+                        { type: 'placeValue', number: 73504, question: "Berapa nilai tempat angka 3?", options: ["Ratusan", "Ribuan", "Puluhan", "Puluh Ribuan"], answer: "Ribuan", feedback: "3 ada di posisi keempat dari belakang, jadi itu Ribuan." }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Pasar Pintar",
+                    description: "Bantu pedagang membaca harga barang dengan benar!",
+                    color: "bg-green-100",
+                    btnClass: "btn-green",
+                    questions: [
+                        { type: 'mcq', question: "Harga tas adalah Rp45.000. Bagaimana cara membacanya?", options: ["Empat puluh lima ribu", "Empat ribu lima ratus", "Empat lima nol nol nol", "Empat puluh lima ratus"], answer: "Empat puluh lima ribu", feedback: "Tanda titik memisahkan ribuan. 45 dibaca empat puluh lima, ditambah ribu." },
+                        { type: 'mcq', question: "Budi melihat harga buku Rp12.500. Dibaca?", options: ["Dua belas ribu lima puluh", "Satu dua lima ratus", "Dua belas ribu lima ratus", "Seribu dua ratus lima puluh"], answer: "Dua belas ribu lima ratus", feedback: "12 ribu, lalu 500 dibaca lima ratus." },
+                        { type: 'mcq', question: "Ibu membeli buah seharga Rp30.000 dan sayur Rp15.000. Berapa total belanjaan Ibu jika ditulis bunyinya?", options: ["Tiga puluh lima ribu", "Empat puluh lima ribu", "Lima belas ribu", "Empat puluh ribu lima ratus"], answer: "Empat puluh lima ribu", feedback: "30.000 + 15.000 = 45.000 (Empat puluh lima ribu)." }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Laboratorium Angka",
+                    description: "Dengarkan suara Ibu Jona dan tulis angkanya!",
+                    color: "bg-yellow-100",
+                    btnClass: "btn-yellow",
+                    questions: [
+                        { type: 'typing', text: "Delapan puluh tiga ribu lima ratus dua puluh", answer: "83.520", answerNoDot: "83520", feedback: "Perhatikan kata 'ribu' dan 'ratus'. Jawabannya 83.520." },
+                        { type: 'typing', text: "Lima puluh enam ribu tujuh ratus sembilan", answer: "56.709", answerNoDot: "56709", feedback: "Tujuh ratus sembilan ditulis 709. Jadi 56.709." },
+                        { type: 'typing', text: "Sembilan belas ribu dua", answer: "19.002", answerNoDot: "19002", feedback: "Hati-hati dengan nol. Sembilan belas ribu (19.000) tambah dua (2) menjadi 19.002." }
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "Detektif Data",
+                    description: "Baca informasi dan temukan jawaban yang tepat!",
+                    color: "bg-pink-100",
+                    btnClass: "btn-glossy",
+                    questions: [
+                        { type: 'data', context: "Jumlah buku di perpustakaan:\nSD Maju: 12.000\nSD Pintar: 15.500\nSD Ceria: 18.000", question: "SD mana yang memiliki buku paling banyak?", options: ["SD Maju", "SD Pintar", "SD Ceria", "Semua sama"], answer: "SD Ceria", feedback: "18.000 lebih besar dari 12.000 dan 15.500." },
+                        { type: 'data', context: "Siswa SD Ceria mengumpulkan botol bekas:\nKelas 4: 10.250 botol\nKelas 5: 11.500 botol", question: "Nilai tempat angka 1 pada jumlah botol Kelas 5 adalah?", options: ["Ribuan dan Ratusan", "Puluh Ribuan dan Ribuan", "Ratusan dan Puluhan", "Satuan dan Puluhan"], answer: "Puluh Ribuan dan Ribuan", feedback: "Pada 11.500, angka 1 pertama adalah Puluh Ribuan, angka 1 kedua adalah Ribuan." },
+                        { type: 'data', context: "Penjualan tiket kebun binatang hari ini:\nPagi: 20.000\nSiang: 15.000", question: "Berapa total tiket jika ditulis tanpa tanda titik?", options: ["35000", "2000015000", "5000", "350000"], answer: "35000", feedback: "20.000 + 15.000 = 35.000. Tanpa titik ditulis 35000." }
+                    ]
+                }
+            ]
+        };
+
+        // --- COMPONENTS ---
+
+        const DialogueBox = ({ text, emotion = 'talking', onNext, showNext = true, type = 'info' }) => (
+            <div className={`glass-panel p-4 rounded-2xl flex flex-col md:flex-row items-center gap-4 animate-bounce-in relative z-10 ${type === 'error' ? 'border-red-300 bg-red-50' : type === 'success' ? 'border-green-300 bg-green-50' : ''}`}>
+                <div className="shrink-0 animate-float">
+                    <IbuJonaAvatar emotion={emotion} className="w-24 h-24 md:w-32 md:h-32" />
+                </div>
+                <div className="flex-1 text-center md:text-left">
+                    <h3 className="font-display text-lg text-pink-600 mb-1">Ibu Jona</h3>
+                    <p className="text-gray-700 font-semibold text-lg md:text-xl leading-snug">{text}</p>
+                </div>
+                {showNext && onNext && (
+                    <button onClick={() => { playSound('click'); onNext(); }} className="btn-glossy px-6 py-3 text-white font-bold whitespace-nowrap mt-4 md:mt-0">
+                        Lanjut ➔
+                    </button>
+                )}
+            </div>
+        );
+
+        // --- MAIN APP COMPONENT ---
+        const App = () => {
+            const [playerName, setPlayerName] = useState("");
+            const [screen, setScreen] = useState('welcome'); // welcome, map, level, report
+            const [currentLevelId, setCurrentLevelId] = useState(null);
+            
+            // Progress State
+            const [progress, setProgress] = useState({
+                1: { stars: 0, score: 0, completed: false },
+                2: { stars: 0, score: 0, completed: false },
+                3: { stars: 0, score: 0, completed: false },
+                4: { stars: 0, score: 0, completed: false }
+            });
+            const [dailyMissions, setDailyMissions] = useState({ played: 0, target: 5 });
+
+            // Ensure audio is initialized on first click
+            useEffect(() => {
+                const handleFirstClick = () => { initAudio(); window.removeEventListener('click', handleFirstClick); };
+                window.addEventListener('click', handleFirstClick);
+                return () => window.removeEventListener('click', handleFirstClick);
+            }, []);
+
+            const handleStartGame = (name) => {
+                if(!name.trim()) return;
+                setPlayerName(name);
+                setScreen('map');
+                playSound('win');
+                speakText(`Halo ${name}! Selamat datang di Kota Bilangan. Mari berpetualang bersama Ibu Jona!`);
+            };
+
+            const handleLevelComplete = (levelId, score, stars) => {
+                setProgress(prev => ({
+                    ...prev,
+                    [levelId]: { score, stars, completed: true }
+                }));
+                setDailyMissions(prev => ({ ...prev, played: Math.min(prev.played + GAME_DATA.levels.find(l=>l.id===levelId).questions.length, prev.target) }));
+                setScreen('map');
+                playSound('win');
+                speakText("Wah, kamu hebat sekali! Level selesai.");
+            };
+
+            const totalScore = Object.values(progress).reduce((acc, curr) => acc + curr.score, 0);
+            const totalStars = Object.values(progress).reduce((acc, curr) => acc + curr.stars, 0);
+
+            // --- SCREENS ---
+            
+            const WelcomeScreen = () => {
+                const [name, setName] = useState('');
+                return (
+                    <div className="flex flex-col items-center justify-center min-h-screen p-6 relative">
+                        {/* Decorative background elements */}
+                        <div className="absolute top-10 left-10 text-6xl opacity-20 animate-float" style={{animationDelay: '0s'}}>🔢</div>
+                        <div className="absolute bottom-20 right-10 text-6xl opacity-20 animate-float" style={{animationDelay: '1s'}}>✨</div>
+                        <div className="absolute top-40 right-20 text-6xl opacity-20 animate-float" style={{animationDelay: '2s'}}>🎈</div>
+
+                        <div className="card-3d max-w-lg w-full p-8 text-center z-10">
+                            <div className="flex justify-center mb-6">
+                                <IbuJonaAvatar emotion="happy" className="w-48 h-48 drop-shadow-xl" />
+                            </div>
+                            <h1 className="text-4xl md:text-5xl text-pink-500 mb-2 drop-shadow-sm">BERMAIN BERSAMA IBU JONA</h1>
+                            <h2 className="text-xl md:text-2xl text-blue-500 mb-8 font-bold">Petualangan Seru Mengenal Bilangan Cacah</h2>
+                            
+                            <p className="text-gray-600 mb-4 font-semibold">Siapa namamu, jagoan matematika?</p>
+                            <input 
+                                type="text" 
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                placeholder="Ketik namamu di sini..."
+                                className="w-full text-center text-xl p-4 rounded-xl border-4 border-pink-200 focus:border-pink-400 outline-none mb-6 font-bold text-gray-700 transition-colors"
+                                onKeyDown={(e) => e.key === 'Enter' && handleStartGame(name)}
+                            />
+                            <button 
+                                onClick={() => handleStartGame(name)}
+                                className={`btn-glossy w-full py-4 text-2xl text-white font-bold ${!name.trim() ? 'opacity-50 cursor-not-allowed' : 'animate-pulse'}`}
+                                disabled={!name.trim()}
+                            >
+                                MULAI MAIN! 🚀
+                            </button>
+                        </div>
+                    </div>
+                );
+            };
+
+            const MapScreen = () => {
+                const allCompleted = Object.values(progress).every(p => p.completed);
+
+                return (
+                    <div className="min-h-screen p-4 md:p-8 flex flex-col">
+                        {/* Header Area */}
+                        <div className="flex flex-wrap justify-between items-center gap-4 mb-8 glass-panel p-4 rounded-2xl">
+                            <div className="flex items-center gap-4">
+                                <div className="bg-white p-2 rounded-full border-4 border-pink-300">
+                                    <IbuJonaAvatar emotion="happy" className="w-16 h-16" />
+                                </div>
+                                <div>
+                                    <h2 className="text-2xl text-pink-600">Halo, {playerName}!</h2>
+                                    <p className="text-gray-600 font-bold">Pilih tempat yang ingin dituju.</p>
+                                </div>
+                            </div>
+                            <div className="flex gap-4">
+                                <div className="bg-yellow-100 border-2 border-yellow-400 px-4 py-2 rounded-xl flex items-center gap-2 shadow-sm">
+                                    <StarIcon filled={true} className="w-6 h-6" />
+                                    <span className="font-bold text-xl text-yellow-700">{totalStars} Bintang</span>
+                                </div>
+                                <div className="bg-blue-100 border-2 border-blue-400 px-4 py-2 rounded-xl flex items-center gap-2 shadow-sm">
+                                    <span className="text-2xl">🏆</span>
+                                    <span className="font-bold text-xl text-blue-700">{totalScore} Poin</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Misi Harian Banner */}
+                        <div className="bg-white border-4 border-dashed border-pink-300 rounded-2xl p-4 mb-8 max-w-2xl mx-auto w-full text-center shadow-sm">
+                            <h3 className="text-xl text-pink-500 mb-2 flex justify-center items-center gap-2">
+                                🎯 Misi Harian
+                            </h3>
+                            <div className="flex justify-center items-center gap-2">
+                                <div className="w-full bg-gray-200 rounded-full h-4 max-w-md overflow-hidden">
+                                    <div className="bg-pink-500 h-4 rounded-full transition-all duration-500" style={{ width: `${(dailyMissions.played / dailyMissions.target) * 100}%` }}></div>
+                                </div>
+                                <span className="font-bold text-gray-600">{dailyMissions.played}/{dailyMissions.target} Soal</span>
+                            </div>
+                        </div>
+
+                        {/* Level Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 flex-1">
+                            {GAME_DATA.levels.map((level, index) => {
+                                const isLocked = index > 0 && !progress[GAME_DATA.levels[index-1].id].completed;
+                                const lvlProgress = progress[level.id];
+                                
+                                return (
+                                    <div key={level.id} className={`card-3d relative overflow-hidden transition-transform duration-300 ${isLocked ? 'opacity-70 grayscale' : 'hover:scale-105 cursor-pointer'}`}
+                                         onClick={() => {
+                                            if(!isLocked) {
+                                                playSound('click');
+                                                setCurrentLevelId(level.id);
+                                                setScreen('level');
+                                                speakText(`Mari masuk ke ${level.title}.`);
+                                            } else {
+                                                playSound('wrong');
+                                                speakText("Selesaikan level sebelumnya dulu ya!");
+                                            }
+                                         }}
+                                    >
+                                        <div className={`h-32 ${level.color} flex items-center justify-center p-4 text-center`}>
+                                            <h3 className="text-2xl text-gray-800 drop-shadow-sm">{level.title}</h3>
+                                        </div>
+                                        <div className="p-6 text-center">
+                                            <p className="text-gray-600 font-semibold h-16">{level.description}</p>
+                                            
+                                            {/* Stars display */}
+                                            <div className="flex justify-center gap-1 my-4">
+                                                {[...Array(3)].map((_, i) => (
+                                                    <StarIcon key={i} filled={i < lvlProgress.stars} />
+                                                ))}
+                                            </div>
+
+                                            <button 
+                                                className={`${isLocked ? 'bg-gray-400 text-white' : level.btnClass} w-full py-3 rounded-full font-bold text-lg text-white shadow-md`}
+                                                disabled={isLocked}
+                                            >
+                                                {isLocked ? '🔒 Terkunci' : lvlProgress.completed ? 'Main Lagi ↺' : 'Mulai ➔'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {allCompleted && (
+                            <div className="mt-8 flex justify-center animate-bounce-in">
+                                <button onClick={() => { playSound('win'); setScreen('report'); speakText("Mari kita lihat rekap nilaimu!"); }} 
+                                        className="btn-yellow px-8 py-4 text-2xl text-white font-bold flex items-center gap-2">
+                                    📊 Lihat Rekap Nilai Guru
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            // --- GAMEPLAY ENGINE ---
+            const LevelScreen = () => {
+                const levelData = GAME_DATA.levels.find(l => l.id === currentLevelId);
+                const [currentQIndex, setCurrentQIndex] = useState(0);
+                const [score, setScore] = useState(0);
+                const [stars, setStars] = useState(0);
+                
+                const [dialogue, setDialogue] = useState({ text: levelData.description, emotion: 'happy', type: 'info', showNext: false });
+                const [gameState, setGameState] = useState('playing'); // playing, feedback, finished
+                const [selectedAnswer, setSelectedAnswer] = useState(null); // For UI persistence during feedback
+                const [typedAnswer, setTypedAnswer] = useState("");
+
+                const question = levelData.questions[currentQIndex];
+
+                // Auto-read question when it changes
+                useEffect(() => {
+                    if (gameState === 'playing') {
+                        setDialogue({ text: "Silakan jawab pertanyaan di atas.", emotion: 'happy', type: 'info', showNext: false });
+                        let textToSpeak = question.question || question.text || question.context;
+                        if(question.type === 'data') textToSpeak += ". " + question.question;
+                        speakText(textToSpeak);
+                    }
+                }, [currentQIndex, gameState]);
+
+                const handleAnswer = (answer) => {
+                    if (gameState !== 'playing') return;
+                    
+                    setSelectedAnswer(answer);
+                    let isCorrect = false;
+
+                    if (question.type === 'typing') {
+                        const sanitizedInput = answer.replace(/\./g, '').trim();
+                        isCorrect = sanitizedInput === question.answerNoDot;
+                    } else {
+                        isCorrect = answer === question.answer;
+                    }
+
+                    if (isCorrect) {
+                        playSound('correct');
+                        setScore(prev => prev + 100);
+                        setDialogue({ text: "Benar sekali! Hebat! " + (question.feedback || ""), emotion: 'happy', type: 'success', showNext: true });
+                    } else {
+                        playSound('wrong');
+                        setDialogue({ text: "Kurang tepat. " + (question.feedback || "Coba perhatikan lagi."), emotion: 'sad', type: 'error', showNext: true });
+                    }
+                    setGameState('feedback');
+                    speakText(isCorrect ? "Benar sekali! " + (question.feedback||"") : "Kurang tepat. " + (question.feedback||""));
+                };
+
+                const nextQuestion = () => {
+                    setSelectedAnswer(null);
+                    setTypedAnswer("");
+                    if (currentQIndex < levelData.questions.length - 1) {
+                        setCurrentQIndex(prev => prev + 1);
+                        setGameState('playing');
+                    } else {
+                        // Finish Level
+                        let finalStars = 0;
+                        const maxScore = levelData.questions.length * 100;
+                        if (score === maxScore) finalStars = 3;
+                        else if (score >= maxScore * 0.6) finalStars = 2;
+                        else if (score > 0) finalStars = 1;
+                        
+                        setStars(finalStars);
+                        setGameState('finished');
+                        speakText(`Level selesai! Kamu mendapatkan ${finalStars} bintang.`);
+                    }
+                };
+
+                // Component for rendering specific question layouts
+                const renderQuestionArea = () => {
+                    if (gameState === 'finished') {
+                        return (
+                            <div className="text-center animate-bounce-in p-8">
+                                <h2 className="text-4xl text-pink-600 mb-6">Level Selesai!</h2>
+                                <div className="flex justify-center gap-4 mb-8">
+                                    {[...Array(3)].map((_, i) => (
+                                        <StarIcon key={i} filled={i < stars} className={`w-20 h-20 ${i < stars ? 'animate-pop' : 'opacity-30'}`} style={{animationDelay: `${i*0.2}s`}} />
+                                    ))}
+                                </div>
+                                <p className="text-2xl font-bold text-gray-700 mb-8">Skor Kamu: {score}</p>
+                                <button onClick={() => handleLevelComplete(currentLevelId, score, stars)} className={`${levelData.btnClass} px-8 py-4 text-2xl text-white font-bold`}>
+                                    Kembali ke Peta
+                                </button>
+                            </div>
+                        );
+                    }
+
+                    return (
+                        <div className="w-full max-w-3xl mx-auto space-y-6">
+                            {/* Question Header */}
+                            <div className="bg-white p-6 rounded-2xl shadow-sm border-2 border-gray-100">
+                                <div className="flex justify-between items-center mb-4">
+                                    <span className="bg-gray-200 text-gray-600 px-3 py-1 rounded-full font-bold text-sm">Soal {currentQIndex + 1} / {levelData.questions.length}</span>
+                                    <span className="text-pink-500 font-bold text-lg">Skor: {score}</span>
+                                </div>
+                                
+                                {question.context && (
+                                    <div className="bg-blue-50 p-4 rounded-xl mb-4 border border-blue-200 whitespace-pre-line font-medium text-gray-700">
+                                        {question.context}
+                                    </div>
+                                )}
+                                
+                                <h3 className="text-2xl font-bold text-gray-800 text-center leading-snug">
+                                    {question.type === 'typing' ? "Dengarkan dan tulis angkanya!" : question.question}
+                                </h3>
+
+                                {question.type === 'typing' && (
+                                    <div className="flex justify-center mt-4">
+                                        <button onClick={() => speakText(question.text)} className="bg-yellow-300 hover:bg-yellow-400 text-yellow-900 px-6 py-3 rounded-full font-bold flex items-center gap-2 transition-colors animate-pulse shadow-md">
+                                            🔊 Putar Suara
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Answer Area */}
+                            <div className="min-h-[200px] flex items-center justify-center">
+                                {(question.type === 'mcq' || question.type === 'placeValue' || question.type === 'data') && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                                        {question.options.map((opt, idx) => {
+                                            const isSelected = selectedAnswer === opt;
+                                            const isCorrectAns = opt === question.answer;
+                                            let btnStateClass = "bg-white text-gray-700 border-2 border-gray-200 hover:border-pink-300 hover:bg-pink-50";
+                                            
+                                            if (gameState === 'feedback') {
+                                                if (isCorrectAns) btnStateClass = "bg-green-100 text-green-800 border-4 border-green-500";
+                                                else if (isSelected && !isCorrectAns) btnStateClass = "bg-red-100 text-red-800 border-4 border-red-500";
+                                                else btnStateClass = "bg-gray-100 text-gray-400 border-2 border-gray-200 opacity-50";
+                                            }
+
+                                            return (
+                                                <button 
+                                                    key={idx}
+                                                    disabled={gameState !== 'playing'}
+                                                    onClick={() => handleAnswer(opt)}
+                                                    className={`${btnStateClass} p-4 rounded-xl font-bold text-xl transition-all shadow-sm active:scale-95`}
+                                                >
+                                                    {opt}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+
+                                {question.type === 'typing' && (
+                                    <div className="w-full flex flex-col items-center gap-4">
+                                        <input 
+                                            type="text"
+                                            value={typedAnswer}
+                                            onChange={(e) => setTypedAnswer(e.target.value)}
+                                            disabled={gameState !== 'playing'}
+                                            placeholder="Ketik angka di sini (misal: 10.000)"
+                                            className="w-full max-w-md text-center text-3xl p-6 rounded-2xl border-4 border-blue-200 focus:border-blue-400 outline-none font-bold text-gray-700 font-display shadow-inner"
+                                            onKeyDown={(e) => {
+                                                if(e.key === 'Enter' && typedAnswer.trim()) handleAnswer(typedAnswer);
+                                            }}
+                                        />
+                                        <button 
+                                            onClick={() => handleAnswer(typedAnswer)}
+                                            disabled={gameState !== 'playing' || !typedAnswer.trim()}
+                                            className="btn-blue px-12 py-4 text-xl text-white font-bold mt-2 disabled:opacity-50"
+                                        >
+                                            Periksa Jawaban
+                                        </button>
+                                        {gameState === 'feedback' && (
+                                             <div className="mt-4 text-2xl font-bold">
+                                                Jawaban benar: <span className="text-green-600">{question.answer}</span>
+                                             </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    );
+                };
+
+                return (
+                    <div className="min-h-screen flex flex-col p-4 md:p-8 bg-gray-50 bg-opacity-50">
+                        {/* Top Bar */}
+                        <div className="flex justify-between items-center mb-6">
+                            <button onClick={() => { playSound('click'); setScreen('map'); }} className="bg-white p-3 rounded-full shadow-md text-gray-600 hover:text-pink-500 hover:bg-pink-50 transition-colors font-bold flex items-center gap-2">
+                                ⬅️ <span className="hidden sm:inline">Kembali</span>
+                            </button>
+                            <h2 className={`text-2xl md:text-3xl font-display text-white px-6 py-2 rounded-full shadow-md ${levelData.color.replace('100', '500')}`} style={{textShadow: '1px 1px 2px rgba(0,0,0,0.2)'}}>
+                                {levelData.title}
+                            </h2>
+                            <div className="w-12"></div> {/* Spacer for centering */}
+                        </div>
+
+                        {/* Main Content Area */}
+                        <div className="flex-1 flex flex-col justify-between max-w-5xl mx-auto w-full gap-6">
+                            <div className="flex-1 flex flex-col justify-center">
+                                {renderQuestionArea()}
+                            </div>
+                            
+                            {/* Teacher Feedback Footer */}
+                            {gameState !== 'finished' && (
+                                <div className="mt-auto">
+                                    <DialogueBox 
+                                        text={dialogue.text} 
+                                        emotion={dialogue.emotion} 
+                                        type={dialogue.type}
+                                        showNext={gameState === 'feedback'} 
+                                        onNext={nextQuestion} 
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            };
+
+            // --- REPORT SCREEN ---
+            const ReportScreen = () => {
+                
+                // Analytics
+                let needsImprovement = [];
+                if (progress[1].score < 300) needsImprovement.push("Pemahaman Nilai Tempat");
+                if (progress[2].score < 300) needsImprovement.push("Membaca Angka Ribuan");
+                if (progress[3].score < 300) needsImprovement.push("Menulis Angka dari Suara/Teks");
+                if (progress[4].score < 300) needsImprovement.push("Menganalisis Data Sederhana");
+
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4 md:p-8 relative">
+                         {/* Confetti effect simulation via CSS */}
+                         <div className="absolute inset-0 pointer-events-none overflow-hidden">
+                            {[...Array(20)].map((_, i) => (
+                                <div key={i} className="absolute w-3 h-3 bg-pink-400 rounded-full animate-float opacity-50" 
+                                     style={{left: `${Math.random()*100}%`, top: `${Math.random()*100}%`, animationDuration: `${2+Math.random()*3}s`, backgroundColor: ['#ff9a9e', '#4facfe', '#43e97b', '#f6d365'][Math.floor(Math.random()*4)]}}>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="card-3d max-w-3xl w-full p-8 z-10 animate-bounce-in bg-white/90 backdrop-blur-sm">
+                            <div className="text-center mb-8 border-b-4 border-pink-100 pb-6">
+                                <h1 className="text-4xl text-pink-600 mb-2">📊 Rekap Nilai Guru</h1>
+                                <p className="text-xl font-bold text-gray-600">Siswa: <span className="text-blue-600 text-2xl">{playerName}</span></p>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                                {/* Left Col: Stats */}
+                                <div className="space-y-4">
+                                    <h3 className="text-2xl font-bold text-gray-700 flex items-center gap-2"><span className="text-3xl">🏆</span> Total Skor: {totalScore}</h3>
+                                    <h3 className="text-2xl font-bold text-gray-700 flex items-center gap-2"><span className="text-3xl">⭐</span> Total Bintang: {totalStars}/12</h3>
+                                    
+                                    <div className="bg-yellow-50 p-4 rounded-xl border border-yellow-200 mt-6">
+                                        <h4 className="font-bold text-yellow-800 mb-2">Penghargaan Diraih:</h4>
+                                        <ul className="space-y-2">
+                                            {totalStars >= 3 && <li className="flex items-center gap-2 font-semibold text-gray-700">🥇 Bintang Bilangan</li>}
+                                            {progress[1].stars === 3 && <li className="flex items-center gap-2 font-semibold text-gray-700">🎖️ Lencana Ahli Nilai Tempat</li>}
+                                            {progress[2].stars === 3 && progress[3].stars === 3 && <li className="flex items-center gap-2 font-semibold text-gray-700">🏆 Piala Pembaca Angka Hebat</li>}
+                                            {totalStars < 3 && <li className="text-gray-500 italic">Terus belajar untuk kumpulkan penghargaan!</li>}
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                {/* Right Col: Details */}
+                                <div>
+                                    <h4 className="font-bold text-gray-700 mb-3 text-lg">Rincian Per Level:</h4>
+                                    <div className="space-y-3">
+                                        {GAME_DATA.levels.map(l => (
+                                            <div key={l.id} className="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                                <span className="font-semibold text-gray-700">{l.title}</span>
+                                                <div className="flex gap-1">
+                                                    {[...Array(3)].map((_, i) => (
+                                                        <StarIcon key={i} filled={i < progress[l.id].stars} className="w-5 h-5" />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div className="bg-blue-50 p-4 rounded-xl border border-blue-200 mt-6">
+                                        <h4 className="font-bold text-blue-800 mb-2">Catatan Ibu Jona:</h4>
+                                        {needsImprovement.length === 0 ? (
+                                            <p className="text-gray-700 font-medium">Luar biasa! Pemahamanmu tentang bilangan cacah sudah sangat sempurna. Pertahankan prestasimu!</p>
+                                        ) : (
+                                            <div>
+                                                <p className="text-gray-700 font-medium mb-2">Kamu sudah berusaha dengan baik! Mari tingkatkan lagi belajar pada materi:</p>
+                                                <ul className="list-disc list-inside text-pink-600 font-semibold">
+                                                    {needsImprovement.map((item, idx) => <li key={idx}>{item}</li>)}
+                                                </ul>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="flex justify-center gap-4">
+                                <button onClick={() => window.location.reload()} className="btn-blue px-8 py-3 text-xl text-white font-bold rounded-full">
+                                    Main Ulang
+                                </button>
+                                <button onClick={() => window.print()} className="bg-gray-200 hover:bg-gray-300 px-8 py-3 text-xl text-gray-700 font-bold rounded-full transition-colors flex items-center gap-2">
+                                    🖨️ Cetak
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            // Render Router
+            return (
+                <div className="w-full min-h-screen">
+                    {screen === 'welcome' && <WelcomeScreen />}
+                    {screen === 'map' && <MapScreen />}
+                    {screen === 'level' && <LevelScreen />}
+                    {screen === 'report' && <ReportScreen />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
